@@ -30,6 +30,7 @@ import { SendGridMailModule } from "@libs/services/mail";
 import { AvailabilityModule } from "@libs/services/availability";
 import { AppLocationModule } from "@libs/services/location/app-location.module";
 import { DriverInvoiceModule } from "./modules/invoice/invoice.module";
+import { AppErrorService } from "@libs/common/apperrors";
 
 @Module({
   imports: [
@@ -70,6 +71,9 @@ import { DriverInvoiceModule } from "./modules/invoice/invoice.module";
     IssueModule,
     NotificationModule,
     TransactionModule,
+    ContactUsModule,
+    SendGridMailModule,
+    AppErrorService,
     DriverInvoiceModule,
     PageModule,
     RatingIModule,

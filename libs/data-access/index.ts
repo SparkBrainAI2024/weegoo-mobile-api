@@ -34,6 +34,7 @@ export * from './entities/maintenance-info.entity';
 export * from './entities/availability.entity';
 export * from './entities/location.entity';
 export * from './entities/location-sublocation.embedded';
+export * from './entities/apperror.entity';
 //repositories
 export * from './repositories/user.repository';
 export * from './repositories/user-verfication.repository';
@@ -152,6 +153,7 @@ export * from './dtos/input/create-location.input';
 export * from './dtos/input/update-location.input';
 export * from './dtos/input/sub-location.input';
 export * from './dtos/input/system-fare.input';
+export * from  './dtos/input/apperror-input.dto';
 
 // dtos - response
 export * from './dtos/response/basic.response';
@@ -195,6 +197,7 @@ export * from './dtos/response/get-vehicle-type.response';
 export * from './dtos/response/availability.response';
 export * from './dtos/response/location-list-with-pagination.response';
 export * from './dtos/response/location-dropdown.response';
+export * from './dtos/response/apperror-response.dto';
 
 //interfaces
 export * from './interfaces/location.interface'

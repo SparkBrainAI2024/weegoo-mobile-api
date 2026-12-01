@@ -26,6 +26,7 @@ import { ContactUsModule } from "./modules/contact-us/contact-us.module";
 import { SendGridMailModule } from "@libs/services/mail";
 import { AppLocationModule } from "@libs/services/location/app-location.module";
 import { InvoiceModule } from "./modules/invoice/invoice.module";
+import { AppErrorService } from "../libs/common/apperrors";
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { InvoiceModule } from "./modules/invoice/invoice.module";
     InvoiceModule,
     ContactUsModule,
     SendGridMailModule,
+    AppErrorService,
     AppLocationModule,
   ],
   providers: [HealthResolver],

@@ -64,6 +64,15 @@
         "tsConfigPath": "libs/services/auth/tsconfig.lib.json"
       }
     },
+    "apperrors": {
+      "type": "library",
+      "root": "libs/services/apperrors",
+      "entryFile": "index",
+      "sourceRoot": "libs/services/apperrors/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/services/apperrors/tsconfig.lib.json"
+      }
+    },
     "data-access": {
       "type": "library",
       "root": "libs/data-access",
