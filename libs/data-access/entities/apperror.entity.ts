@@ -1,11 +1,8 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Document } from "mongoose";
+import { Platform } from "../enums/platform.enum";
 
-export enum Platform {
-  ANDROID = "ANDROID",
-  APPLE = "APPLE",
-}
 
 @ObjectType()
 @Schema({ timestamps: true, collection: "apperrors" })
@@ -26,3 +23,8 @@ export class AppError extends Document {
 export type AppErrorDocument = HydratedDocument<AppError>;
 
 export const AppErrorSchema = SchemaFactory.createForClass(AppError);
+
+export const appErrorModel = {
+  name: AppError.name,
+  schema: AppErrorSchema,
+};

@@ -1,4 +1,5 @@
-import { Platform } from "@libs/data-access/entities/apperror.entity";
+
+import { Platform } from "@libs/data-access/enums/platform.enum";
 import { Field, InputType } from "@nestjs/graphql";
 
 @InputType()
