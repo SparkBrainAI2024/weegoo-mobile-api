@@ -2,32 +2,25 @@ import { Field, ObjectType } from "@nestjs/graphql";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Document } from "mongoose";
 
+export enum Platform {
+  ANDROID = "ANDROID",
+  APPLE = "APPLE",
+}
+
 @ObjectType()
 @Schema({ timestamps: true, collection: "apperrors" })
 export class AppError extends Document {
-  @Field(() => String)
-  @Prop({ type: String, required: true, index: true })
-  code: string;
+  @Field(() => Platform)
+  @Prop({ type: String, enum: Platform, required: true })
+  platform: Platform;
 
   @Field(() => String)
   @Prop({ type: String, required: true })
-  message: string;
-
-  @Field(() => String, { nullable: true })
-  @Prop({ type: String, default: null })
-  details?: string;
+  version: string;
 
   @Field(() => String)
   @Prop({ type: String, required: true })
-  path: string;
-
-  @Field(() => Date)
-  @Prop({ type: Date, required: true })
-  createdAt: Date;
-
-  @Field(() => Date)
-  @Prop({ type: Date, required: true })
-  updatedAt: Date;
+  errorInfo: string;
 }
 
 export type AppErrorDocument = HydratedDocument<AppError>;

@@ -1,17 +1,15 @@
+import { Platform } from "@libs/data-access/entities/apperror.entity";
 import { Field, InputType } from "@nestjs/graphql";
 
 @InputType()
 export class AppErrorInput {
-  @Field(() => String)
-  code: string;
+  @Field(() => Platform)
+  platform: Platform;
 
   @Field(() => String)
-  message: string;
-
-  @Field(() => String, { nullable: true })
-  details?: string;
+  version: string;
 
   @Field(() => String)
-  path: string;
+  errorInfo: string;
 }
 

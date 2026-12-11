@@ -1,19 +1,14 @@
+import { Platform } from "@libs/data-access/enums/platform.enum";
 import { Field, ObjectType } from "@nestjs/graphql";
 
 @ObjectType()
 export class AppErrorResponse {
-  @Field(() => String)
-  code: string;
+  @Field(() => Platform)
+  platform: Platform;
 
   @Field(() => String)
-  message: string;
-
-  @Field(() => String, { nullable: true })
-  details?: string;
+  version: string;
 
   @Field(() => String)
-  timestamp: string;
-
-  @Field(() => String)
-  path: string;
+  errorInfo: string;
 }
