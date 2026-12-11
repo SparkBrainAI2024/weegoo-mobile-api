@@ -6,29 +6,6 @@ import { AppErrorInput, AppErrorResponse } from "./apperrors.schema";
 export class AppErrorResolver {
   constructor(private readonly errorService: AppErrorService) {}
 
-  @Query(() => AppErrorResponse, { nullable: true })
-  generateTestError(
-    @Args("code")
-    code:
-      | "NOT_FOUND"
-      | "BAD_REQUEST"
-      | "UNAUTHORIZED"
-      | "FORBIDDEN"
-      | "INTERNAL_SERVER_ERROR" = "NOT_FOUND",
-    @Args("message") message: string = "An error occurred",
-    @Args("path") path: string = "/api/test",
-  ): Promise<AppErrorResponse> {
-    const errorMethodMap: Record<string, keyof AppErrorService> = {
-      NOT_FOUND: "notFoundError",
-      BAD_REQUEST: "badRequestError",
-      UNAUTHORIZED: "unauthorizedError",
-      FORBIDDEN: "forbiddenError",
-      INTERNAL_SERVER_ERROR: "internalError",
-    };
-
-    const errorMethod = errorMethodMap[code];
-    return Promise.resolve(this.errorService[errorMethod](message, path));
-  }
 
   @Mutation(() => AppErrorResponse)
   async saveError(
@@ -38,7 +15,7 @@ export class AppErrorResolver {
       input.code,
       input.message,
       input.details,
-      input.path,
+      input.stack,
     );
 
     return {
