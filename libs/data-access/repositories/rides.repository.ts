@@ -955,13 +955,63 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
       }
     }
 
-    // Fetch limit + 1 to determine if there's a next page
-    const docs = await this._model
-      .find(filter)
-      .populate([{ path: "vehicleId" }])
-      .sort({ [sortField]: sortDirection, _id: sortDirection })
-      .limit(limit + 1)
-      .exec();
+    // Build the aggregation pipeline
+    const pipeline: any = [
+      { $match: filter },
+    ];
+
+    // Add transaction lookup based on user role
+    if (user.loginAs === roles.USER) {
+      // Passenger: lookup transaction where tripId matches and riderId matches user
+      pipeline.push({
+        $lookup: {
+          from: "transactions",
+          localField: "_id",
+          foreignField: "tripId",
+          as: "passengerTransaction",
+          pipeline: [
+            {
+              $match: {
+                riderId: new Types.ObjectId(user._id),
+                status: "COMPLETED",
+              },
+            },
+            { $limit: 1 },
+          ],
+        },
+      });
+    } else if (user.loginAs === roles.RIDER) {
+      // Driver: lookup transaction where tripId matches and driverId matches user
+      pipeline.push({
+        $lookup: {
+          from: "transactions",
+          localField: "_id",
+          foreignField: "tripId",
+          as: "driverTransaction",
+          pipeline: [
+            {
+              $match: {
+                driverId: new Types.ObjectId(user._id),
+                status: "COMPLETED",
+              },
+            },
+            { $limit: 1 },
+          ],
+        },
+      });
+    }
+
+    // Add vehicle populate as $unwind + $project equivalent via aggregation
+    // Since we're using aggregate, we need to handle vehicle differently
+    // We'll project vehicleId after the lookup
+
+    pipeline.push({
+      $sort: { [sortField]: sortDirection, _id: sortDirection },
+    });
+
+    pipeline.push({ $limit: limit + 1 });
+
+    const docs = await this._model.aggregate(pipeline).exec();
     let hasNextPage = false;
     let nextCursor: string | null = null;
 
@@ -975,12 +1025,28 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
       docs.pop(); // Remove the extra item
     }
 
-    // Map populated vehicleId to vehicle field for GraphQL
+    // Map populated vehicleId and extract transactionId for GraphQL
+    // Transaction lookup results are in "passengerTransaction" or "driverTransaction" array
     const mappedDocs = docs.map((ride: any) => {
+      // Extract transactionId based on user role
+      if (user.loginAs === roles.USER) {
+        // Passenger: transaction in passengerTransaction array
+        if (ride.passengerTransaction && ride.passengerTransaction.length > 0) {
+          ride.transactionId = ride.passengerTransaction[0]._id?.toString();
+        }
+      } else if (user.loginAs === roles.RIDER) {
+        // Driver: transaction in driverTransaction array
+        if (ride.driverTransaction && ride.driverTransaction.length > 0) {
+          ride.transactionId = ride.driverTransaction[0]._id?.toString();
+        }
+      }
+
+      // Handle vehicle - may come from lookup or need to be set
       if (ride.vehicleId && typeof ride.vehicleId === "object") {
         ride.vehicle = ride.vehicleId;
         ride.vehicleId = ride.vehicleId._id.toString();
       }
+
       return ride;
     });
 

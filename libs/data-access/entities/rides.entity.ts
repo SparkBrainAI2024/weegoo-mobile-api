@@ -144,6 +144,9 @@ export class Rides extends BaseEntity {
   @Prop({ type: String, required: false })
   ablyChannelId?: string;
 
+  @Field(() => String, { nullable: true })
+  transactionId?: string;
+
   @Prop({
     type: Types.ObjectId,
     required: false,
