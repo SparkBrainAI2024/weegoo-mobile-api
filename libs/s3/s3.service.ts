@@ -152,6 +152,11 @@ export class S3Service {
     expiresInSeconds: number,
     filename?: string,
   ): Promise<string> {
+    if (expiresInSeconds > 604800) {
+      throw new Error(
+        `getDownloadUrl: expiresInSeconds exceeds AWS maximum of 604800s (7 days)`,
+      );
+    }
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: s3Key,

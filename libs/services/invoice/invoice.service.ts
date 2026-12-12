@@ -62,7 +62,7 @@ export class InvoiceService {
     await this.s3Service.uploadObject(s3Key, invoiceContent, "application/pdf");
 
     // Generate presigned download URL with 1 month expiry (30 days)
-    const expiresInSeconds = 30 * 24 * 60 * 60; // 30 days
+    const expiresInSeconds = 7 * 24 * 60 * 60; // 7 days (AWS maximum for presigned URLs)
     const downloadUrl = await this.s3Service.getDownloadUrl(s3Key, expiresInSeconds, `invoice-${invoiceId}.pdf`);
 
     // Send email with download link
@@ -88,7 +88,7 @@ export class InvoiceService {
     filename: string;
     data: InvoiceDownloadData;
   }): Promise<{ downloadLink: string; invoiceId: string }> {
-    const expiresInSeconds = 30 * 24 * 60 * 60; // 30 days
+    const expiresInSeconds = 7 * 24 * 60 * 60; // 7 days (AWS maximum for presigned URLs)
 
     const alreadyExists = await this.s3Service.objectExists(params.s3Key);
     let downloadUrl: string;

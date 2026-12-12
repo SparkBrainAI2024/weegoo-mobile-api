@@ -249,7 +249,7 @@ export class PassengerPaymentService {
    * [0, 1].
    */
   private async resolveScheduledCommissionRate(
-    ride: RidesDocument,
+    ride: Rides,
     day: any,
     driverId: string,
   ): Promise<number> {
@@ -481,7 +481,7 @@ export class PassengerPaymentService {
    * return-trip `returnAvailableSeats`.
    */
   private async executeScheduledBooking(
-    ride: RidesDocument,
+    ride: Rides,
     driverId: string,
     passengerId: string,
     day: any,
@@ -698,7 +698,7 @@ export class PassengerPaymentService {
    * for the booking's vehicle type, using Baato road distance from pickup → dropoff.
    */
   private async resolveScheduledFareBreakdown(
-    ride: RidesDocument,
+    ride: Rides,
     day: any,
     driverId: string,
   ): Promise<{ baseAmount: number; distanceAmount: number }> {
@@ -765,7 +765,7 @@ export class PassengerPaymentService {
   }
 
   private async applyScheduledBookingToRide(
-    ride: RidesDocument,
+    ride: Rides,
     driverId: string,
     day: any,
     amount: number,
@@ -879,6 +879,7 @@ export class PassengerPaymentService {
           $inc: {
             totalRidesAsDriver: 1,
             totalEarnings: driverAmount,
+            amountDueToCompany: commissionAmount
           },
         },
         { new: true },

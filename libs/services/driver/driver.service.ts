@@ -59,8 +59,7 @@ export class DriverService {
       lastTripAt: driverLastTrip?.createdAt?.toISOString() ?? null,
       lastTripDuration:
         driverLastTrip?.actualCompletedDurationInMinutes ?? null,
-      lastTripStartTime: driverLastTrip?.rideStartedAt?.toDateString() ?? null,
-
+      lastTripStartTime: driverLastTrip?.rideStartedAt?.toDateString() ?? driverLastTrip?.bookingTime?.toDateString() ?? null,
       lastTripEndTime: driverLastTrip?.rideCompletedAt?.toDateString() ?? null,
     };
   }
