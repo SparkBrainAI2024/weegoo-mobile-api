@@ -875,7 +875,7 @@ export class PassengerPaymentService {
 
     const driver = await this.userDetailsModel
       .findOneAndUpdate(
-        { userId: driverId },
+        { userId: toMongoId(driverId) },
         {
           $inc: {
             totalRidesAsDriver: 1,
