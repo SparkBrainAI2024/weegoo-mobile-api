@@ -192,7 +192,7 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
         },
       ];
     }
-    
+
     const page = pageInput.page ?? 0;
     const limit = pageInput.limit ?? 10;
 
@@ -228,7 +228,7 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
               date: "$createdAt",
               format: "%Y-%m-%dT%H:%M:%S.%LZ",
             },
-      },
+          },
           pickupLocation: "$pickupLocation.address",
           dropoffLocation: "$dropoffLocation.address",
           fare: { $ifNull: ["$fare.totalAmount", 0] },
@@ -242,8 +242,10 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
           },
           driverGets: {
             $subtract: [
-              { $ifNull: ["$fare.totalAmount",0] },
-              { $ifNull: ["$paymentDetails.driverCommission", 0] },
+              { $ifNull: ["$fare.totalAmount", 0] },
+              {
+                $ifNull: [{ $arrayElemAt: ["$commissionTxns.amount", 0] }, 0],
+              },
             ],
           },
         },
@@ -982,9 +984,7 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
     }
 
     // Build the aggregation pipeline
-    const pipeline: any = [
-      { $match: filter },
-    ];
+    const pipeline: any = [{ $match: filter }];
 
     // Add transaction lookup based on user role
     if (user.loginAs === roles.USER) {
@@ -1031,10 +1031,10 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
     // Look up the vehicle associated with the ride's driver
     pipeline.push({
       $lookup: {
-        from: 'vehicles',
-        localField: 'driverId',
-        foreignField: 'driverId',
-        as: 'vehicleLookup',
+        from: "vehicles",
+        localField: "driverId",
+        foreignField: "driverId",
+        as: "vehicleLookup",
       },
     });
 
