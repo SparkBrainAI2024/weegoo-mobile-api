@@ -48,18 +48,17 @@ export class DriverService {
   private async enrichDataDriverWithRideDetails(driverId: string) {
     // You can add more ride-related details as needed
     // Implement logic to fetch and enrich driver with ride-related information if needed
-    const driverLastTripPromise = this.ridesRepository.findOne(
+    const driverLastTrip = await this.ridesRepository.findOne(
       { driverId: toMongoId(driverId) },
       null,
       { sort: { createdAt: -1 } },
     );
-    const [driverLastTrip] = await Promise.all([driverLastTripPromise]);
-
+    console.log("======================driverLastTrip====================", JSON.stringify(driverLastTrip));
     return {
       lastTripAt: driverLastTrip?.createdAt?.toISOString() ?? null,
       lastTripDuration:
         driverLastTrip?.actualCompletedDurationInMinutes ?? null,
-      lastTripStartTime: driverLastTrip?.rideStartedAt?.toDateString() ?? driverLastTrip?.bookingTime?.toDateString() ?? null,
+      lastTripStartTime: driverLastTrip?.rideStartedAt?.toDateString()  ?? null,
       lastTripEndTime: driverLastTrip?.rideCompletedAt?.toDateString() ?? null,
     };
   }

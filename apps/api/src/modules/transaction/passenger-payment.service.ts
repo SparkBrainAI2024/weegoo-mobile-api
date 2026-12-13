@@ -867,14 +867,14 @@ export class PassengerPaymentService {
     } else {
       this.logger.debug(
         `Driver stats updated | ` +
-          `driverId=${ride.driverId} | ` +
+          `driverId=${driverId} | ` +
           `rides: ${passenger.totalTripsAsPassenger - 1} → ${passenger.totalTripsAsPassenger} | `,
       );
     }
 
     const driver = await this.userDetailsModel
       .findOneAndUpdate(
-        { userId: ride.driverId },
+        { userId: driverId },
         {
           $inc: {
             totalRidesAsDriver: 1,
@@ -887,7 +887,7 @@ export class PassengerPaymentService {
       .exec();
 
     if (!driver) {
-      this.logger.debug(`Driver not found: ${ride.driverId}`);
+      this.logger.debug(`Driver not found: ${driverId}`);
     } else {
       this.logger.debug(
         `Driver stats updated | ` +
