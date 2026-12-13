@@ -51,7 +51,9 @@ export class DriverService {
     const driverLastTrip = await this.ridesRepository.findOne(
       { driverId: toMongoId(driverId) },
       null,
-      { sort: { createdAt: -1 } },
+      {},
+      { sort: { createdAt: -1 },
+    },
     );
     console.log("======================driverLastTrip====================", JSON.stringify(driverLastTrip));
     return {
