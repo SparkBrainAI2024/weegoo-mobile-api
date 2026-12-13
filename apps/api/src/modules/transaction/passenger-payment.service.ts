@@ -857,6 +857,7 @@ export class PassengerPaymentService {
         {
           $inc: {
             totalTripsAsPassenger: 1,
+            totalSpendingOnRides: amount
           },
         },
         { new: true },
