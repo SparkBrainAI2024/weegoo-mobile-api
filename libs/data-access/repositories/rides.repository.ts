@@ -192,12 +192,32 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
         },
       ];
     }
-
+    
     const page = pageInput.page ?? 0;
     const limit = pageInput.limit ?? 10;
 
     const [result] = await this.model.aggregate([
       { $match: match },
+      {
+        $lookup: {
+          from: "transactions",
+          let: { tripId: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$tripId", "$$tripId"] },
+                    { $eq: ["$direction", "CREDIT"] },
+                    { $eq: ["$type", "COMMISSION"] },
+                  ],
+                },
+              },
+            },
+          ],
+          as: "commissionTxns",
+        },
+      },
       {
         $project: {
           id: "$_id",
@@ -208,15 +228,21 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
               date: "$createdAt",
               format: "%Y-%m-%dT%H:%M:%S.%LZ",
             },
-          },
+      },
           pickupLocation: "$pickupLocation.address",
           dropoffLocation: "$dropoffLocation.address",
-          fare: { $ifNull: ["$fare.totalFare", 0] },
+          fare: { $ifNull: ["$fare.totalAmount", 0] },
           paymentMethod: "$paymentDetails.paymentMethod",
-          driverCommission: "$paymentDetails.driverCommission",
+          driverCommission: {
+            $cond: [
+              { $gt: [{ $size: "$commissionTxns" }, 0] },
+              { $arrayElemAt: ["$commissionTxns.amount", 0] },
+              null,
+            ],
+          },
           driverGets: {
             $subtract: [
-              { $ifNull: ["$fare.totalFare", 0] },
+              { $ifNull: ["$fare.totalAmount",0] },
               { $ifNull: ["$paymentDetails.driverCommission", 0] },
             ],
           },
