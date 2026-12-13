@@ -1001,9 +1001,16 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
       });
     }
 
-    // Add vehicle populate as $unwind + $project equivalent via aggregation
-    // Since we're using aggregate, we need to handle vehicle differently
-    // We'll project vehicleId after the lookup
+    // Add vehicle lookup - vehicles are linked through drivers
+    // Look up the vehicle associated with the ride's driver
+    pipeline.push({
+      $lookup: {
+        from: 'vehicles',
+        localField: 'driverId',
+        foreignField: 'driverId',
+        as: 'vehicleLookup',
+      },
+    });
 
     pipeline.push({
       $sort: { [sortField]: sortDirection, _id: sortDirection },
@@ -1041,7 +1048,20 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
         }
       }
 
-      // Handle vehicle - may come from lookup or need to be set
+      // Handle vehicle lookup result
+      // vehicleLookup is an array from $lookup, take first element if available
+      if (
+        ride.vehicleLookup &&
+        ride.vehicleLookup.length > 0 &&
+        typeof ride.vehicleLookup[0] === "object"
+      ) {
+        ride.vehicle = ride.vehicleLookup[0];
+        // Set vehicleId to the vehicle's _id string for backward compatibility
+        if (ride.vehicleLookup[0]._id) {
+          ride.vehicleId = ride.vehicleLookup[0]._id.toString();
+        }
+      }
+      // Fallback: if vehicleId was already populated (e.g., from findByIdWithVehicle)
       if (ride.vehicleId && typeof ride.vehicleId === "object") {
         ride.vehicle = ride.vehicleId;
         ride.vehicleId = ride.vehicleId._id.toString();
