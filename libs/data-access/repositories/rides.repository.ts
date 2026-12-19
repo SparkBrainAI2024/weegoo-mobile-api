@@ -692,42 +692,74 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
    * Used for the admin dashboard chart.
    */
   /**
-   * Counts rides by status (ongoing, cancelled, completed) within a date range.
-   * "ongoing" = CONFIRMED, ONGOING, PICKUP, PENDING
+   * Counts rides by status (upcoming, ongoing, cancelled, completed) within a date range.
+   * "upcoming" follows the passenger upcoming-rides list: future bookingTime and
+   * CONFIRMED or PENDING status. These rides are excluded from "ongoing".
+   * "ongoing" = past/current CONFIRMED, ONGOING, PICKUP, PENDING
    * "completed" = COMPLETED
    * "cancelled" = CANCELLED
    */
   async getRideStatusCounts(
     fromDate: Date,
     toDate: Date,
-  ): Promise<{ ongoing: number; cancelled: number; completed: number }> {
+  ): Promise<{
+    upcoming: number;
+    ongoing: number;
+    cancelled: number;
+    completed: number;
+  }> {
     const start = new Date(fromDate);
     start.setHours(0, 0, 0, 0);
     const end = new Date(toDate);
     end.setHours(23, 59, 59, 999);
+    const now = new Date();
 
     const [result] = await this._model.aggregate([
       {
         $match: {
           bookingTime: { $gte: start, $lte: end },
-          deleted: { $ne: true },
+          deleted: false,
         },
       },
       {
         $group: {
           _id: null,
+          upcoming: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    {
+                      $in: [
+                        "$rideStatus",
+                        [RideStatus.CONFIRMED, RideStatus.PENDING],
+                      ],
+                    },
+                    { $gt: ["$bookingTime", now] },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
           ongoing: {
             $sum: {
               $cond: [
                 {
-                  $in: [
-                    "$rideStatus",
-                    [
-                      RideStatus.CONFIRMED,
-                      RideStatus.ONGOING,
-                      RideStatus.PICKUP,
-                      RideStatus.PENDING,
-                    ],
+                  $or: [
+                    {
+                      $in: [
+                        "$rideStatus",
+                        [RideStatus.ONGOING, RideStatus.PICKUP],
+                      ],
+                    },
+                    {
+                      $and: [
+                        { $eq: ["$rideStatus", RideStatus.CONFIRMED] },
+                        { $lte: ["$bookingTime", now] },
+                      ],
+                    },
                   ],
                 },
                 1,
@@ -750,6 +782,7 @@ export class RidesRepository extends BaseRepository<RidesDocument> {
     ]);
 
     return {
+      upcoming: result?.upcoming ?? 0,
       ongoing: result?.ongoing ?? 0,
       cancelled: result?.cancelled ?? 0,
       completed: result?.completed ?? 0,
