@@ -87,7 +87,7 @@ export class AdminRidesResolver {
   @UseGuards(AdminAuthGuard)
   @Query(() => RideStatusChartResponse, {
     description:
-      "Admin-only. Returns ride counts by status (ongoing, cancelled, completed) " +
+      "Admin-only. Returns ride counts by status (upcoming, ongoing, cancelled, completed) " +
       "for rides whose bookingTime falls within the given date range, suitable for a pie chart.",
   })
   async rideStatusChart(@Args("input") input: AdminDashboardInput) {

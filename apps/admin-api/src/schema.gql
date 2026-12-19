@@ -1767,7 +1767,12 @@ type TotalRidersChartResponse {
 
 type RideStatusChartResponse {
   """
-  Number of ongoing rides (CONFIRMED, ONGOING, PICKUP, PENDING) in the date range.
+  Number of upcoming rides (future bookingTime and CONFIRMED or PENDING status) in the date range.
+  """
+  upcoming: Int!
+
+  """
+  Number of current/past CONFIRMED, ONGOING, PICKUP, or PENDING rides in the date range; upcoming rides are excluded.
   """
   ongoing: Int!
 
@@ -2008,7 +2013,7 @@ type Query {
   getTotalRidersChart: TotalRidersChartResponse!
 
   """
-  Admin-only. Returns ride counts by status (ongoing, cancelled, completed) for rides whose bookingTime falls within the given date range, suitable for a pie chart.
+  Admin-only. Returns ride counts by status (upcoming, ongoing, cancelled, completed) for rides whose bookingTime falls within the given date range, suitable for a pie chart.
   """
   rideStatusChart(input: AdminDashboardInput!): RideStatusChartResponse!
   rideDetail(input: RideDetailInput!): RideDetailResponse!
