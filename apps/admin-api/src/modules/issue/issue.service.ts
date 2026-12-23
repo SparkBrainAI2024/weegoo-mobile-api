@@ -159,7 +159,7 @@ export class IssueService {
       userId: reporterUser?._id?.toString() ?? null,
       suspended: reporterUser?.suspended ?? false,
       profileImage:
-        reporterUser?.userDetails?.profileImages?.[0].socialPicture ?? "",
+        reporterUser?.userDetails?.profileImages?.[0]?.socialPicture ?? "",
     };
 
     const reportee: IssuePerson = reporteeUser
@@ -173,7 +173,7 @@ export class IssueService {
           userId: reporteeUser?._id?.toString() ?? null,
           suspended: reporteeUser?.suspended ?? false,
           profileImage:
-            reporteeUser?.userDetails?.profileImages?.[0].socialPicture ?? "",
+            reporteeUser?.userDetails?.profileImages?.[0]?.socialPicture ?? "",
         }
       : {
           role: "ADMIN",
