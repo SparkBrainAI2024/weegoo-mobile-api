@@ -273,6 +273,7 @@ type Rides {
   driverArrivingNotified: Boolean
   driverArrivedAtDestinationNotified: Boolean
   ablyChannelId: String
+  transactionId: String
   actualCompletedDurationInMinutes: Float
   vehicle: Vehicle
   cancellationDetail: CancellationDetail
@@ -1196,6 +1197,7 @@ type RideWithoutRelations {
   driverArrivingNotified: Boolean
   driverArrivedAtDestinationNotified: Boolean
   ablyChannelId: String
+  transactionId: String
   actualCompletedDurationInMinutes: Float
   cancellationDetail: CancellationDetail
 
