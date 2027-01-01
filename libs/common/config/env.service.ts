@@ -49,7 +49,7 @@ export class EnvService {
    * Check if running in production mode
    */
   isProduction(): boolean {
-    return this.getString('APP_ENV', 'development') === 'production';
+    return this.getString('APP_ENV', 'production') === 'production';
   }
 
   /**
