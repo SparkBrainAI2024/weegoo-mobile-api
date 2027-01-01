@@ -119,6 +119,7 @@ export class KhaltiService {
       purchase_order_name: params.purchaseOrderName || `Wallet Topup - ${params.transactionId}`,
       public_key: publicKey,
     };
+    console.log('Khalti SDK payload:', sdkPayload);
 
     try {
       const response = await fetch(initiateUrl, {
