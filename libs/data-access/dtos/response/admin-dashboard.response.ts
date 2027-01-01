@@ -118,13 +118,18 @@ export class TotalRidersChartResponse {
 
 /**
  * Response object for the ride status pie chart query in the admin dashboard.
- * Returns counts of rides grouped by status (ongoing, cancelled, completed)
+ * Returns counts of rides grouped by status (upcoming, ongoing, cancelled, completed)
  * for a given date range based on bookingTime.
  */
 @ObjectType()
 export class RideStatusChartResponse {
   @Field(() => Int, {
-    description: "Number of ongoing rides (CONFIRMED, ONGOING, PICKUP, PENDING) in the date range.",
+    description: "Number of upcoming rides (future bookingTime and CONFIRMED or PENDING status) in the date range.",
+  })
+  upcoming: number;
+
+  @Field(() => Int, {
+    description: "Number of current/past CONFIRMED, ONGOING, PICKUP, or PENDING rides in the date range; upcoming rides are excluded.",
   })
   ongoing: number;
 

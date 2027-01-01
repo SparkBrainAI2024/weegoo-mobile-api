@@ -264,10 +264,12 @@ export class RideAdminDashboardService {
   }
 
   /**
-   * Fetches ride counts by status (ongoing, cancelled, completed) for the
-   * admin dashboard pie chart, within the given date range.
+   * Fetches ride counts by status (upcoming, ongoing, cancelled, completed)
+   * for the admin dashboard pie chart, within the given date range.
    *
-   * "ongoing" includes CONFIRMED, ONGOING, PICKUP, and PENDING rides.
+   * "upcoming" follows the passenger upcoming-rides query: future bookingTime
+   * and CONFIRMED or PENDING status. Those rides are excluded from "ongoing".
+   * "ongoing" includes current/past CONFIRMED, ONGOING, PICKUP rides.
    * "completed" includes COMPLETED rides.
    * "cancelled" includes CANCELLED rides.
    */
