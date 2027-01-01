@@ -136,7 +136,7 @@ export class KhaltiService {
           purchase_order_name: params.purchaseOrderName || `Wallet Topup - ${params.transactionId}`,
         }),
       });
-
+      console.log('Khalti initiation response status:', response);
       const data = await response.json();
   console.log('Khalti initiation successful:', data);
       if (data.pidx && data.payment_url) {
